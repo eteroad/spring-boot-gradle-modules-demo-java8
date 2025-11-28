@@ -1,59 +1,53 @@
-# Spring Boot Modular Chain
+# Spring Boot 多模块示例
 
-这是一个基于 Gradle (Kotlin DSL) 构建的 Spring Boot 多模块示例项目。它演示了如何在多模块架构中实现依赖传递、自动配置（Auto-configuration）以及跨模块的属性占位符解析。
+这是一个使用 Gradle (Kotlin DSL) 构建的 Spring Boot 多模块示例项目，展示了模块化工程中依赖管理、自动配置与属性传递的实践。
 
-## 📁 项目结构
+项目以清晰的模块边界组织代码，同时包含用于运行与构建的独立可执行模块：子模块负责功能实现，`app` 模块作为可启动的应用入口；`buildSrc` 与 `gradle/libs.versions.toml` 用于集中管理构建逻辑与依赖版本。
 
-项目包含三个模块，形成了一个线性的依赖链：
+## 📁 项目结构概览
 
-*   **module1**: 基础模块。
-    *   定义了基础的 Service 和 Component。
-    *   包含属性 `module1.property`。
-*   **module2**: 依赖于 `module1`。
-    *   通过自动配置注入 `module1` 的 Bean。
-    *   属性 `module2.property` 引用了 `module1.property` 的值。
-*   **module3**: 依赖于 `module2` (传递依赖 `module1`)。
-    *   作为应用入口或测试模块。
-    *   属性 `module3.property` 引用了 `module2.property` 的值，形成属性链。
+- `app`：可运行的应用模块，通常作为演示或集成入口（可使用 `bootRun` 启动）。
+- `module1`：基础模块，提供共享的 Service/Component 和基础属性。
+- `module2`：在 `module1` 之上构建的功能模块，演示跨模块依赖引用与自动配置。
+- `module3`：整合层，依赖 `module2`（并通过传递依赖获得 `module1` 的能力），用于验证整体行为或作为演示入口。
+- `buildSrc`：包含自定义的 Gradle 插件或构建相关代码，用于在构建期间提供可复用逻辑。
+- `gradle/libs.versions.toml`：集中声明依赖版本，便于一致性管理与升级。
 
-依赖关系：`module3` -> `module2` -> `module1`
+总体依赖关系示例：`app` -> `module3` -> `module2` -> `module1`。
 
-## ✨ 核心特性
+## ✨ 核心特点
 
-1.  **Spring Boot 自动配置**: 使用 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` 机制加载各模块配置。
-2.  **跨模块 Bean 注入**: 演示了如何在下游模块的 AutoConfiguration 中注入上游模块的 Service 和 Component。
-3.  **属性级联解析**: 演示了 Spring 的属性占位符在多模块间的解析能力。
-    *   `module1`: `module1-value`
-    *   `module2`: `${module1.property}/module2-value`
-    *   `module3`: `${module2.property}/module3-value`
-    *   **最终结果**: `module1-value/module2-value/module3-value`
+- **模块化组织**：将实现分散到多个职责明确的子模块，提升可维护性与单元化测试能力。
+- **Spring Boot 自动配置与跨模块注入**：演示如何在 AutoConfiguration 中声明并消费来自上游模块的 Bean。
+- **属性传递与占位符解析**：展示跨模块的属性引用与占位符替换，最终形成可验证的属性链。
 
 ## 🛠 技术栈
 
-*   **语言**: Java 8
-*   **构建工具**: Gradle 8.8 (Kotlin DSL)
-*   **框架**: Spring Boot 2.7.18
-*   **工具库**: Lombok
+- **语言**: Java 8
+- **构建工具**: Gradle (Kotlin DSL)
+- **框架**: Spring Boot
+- **其他**: Lombok
 
-## 🚀 快速开始
+## 🚀 快速运行
 
-### 环境要求
-*   JDK 1.8+
-*   Gradle (项目包含 Wrapper)
+### 前提
 
-### 运行测试
+- 已安装 JDK 1.8+（项目也包含 Gradle Wrapper）
 
-该项目的主要逻辑验证在 `module3` 的单元测试中。你可以通过以下命令运行测试并查看输出：
+### 启动应用
+
+你可以在项目根目录使用 Gradle Wrapper 启动 `app` 模块：
 
 ```shell
-gradlew :module3:test
+./gradlew :app:bootRun
 ```
 
 #### 预期输出
-在控制台输出中，你将看到属性被完整解析，以及各模块组件的打印信息：
+
+在控制台中可以看到属性解析与各模块组件的打印信息（示例输出保留在 README 中的结果代码块）：
 
 ```log
-Module3Properties(property=module1-value/module2-value/module3-value)
+{"property":"module1-value/module2-value/module3-value"}
 com.github.eteroad.module3.component.Module3Component
 com.github.eteroad.module3.service.Module3Service
 Module2Properties(property=module1-value/module2-value)

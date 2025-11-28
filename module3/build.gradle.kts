@@ -1,36 +1,9 @@
 plugins {
-  id("io.freefair.lombok") version "8.11"
-  id("io.spring.dependency-management") version "1.0.15.RELEASE"
-  id("java")
+  id("modules.lib")
 }
 
-
-group = "com.github.eteroad"
-version = "0.0.1-SNAPSHOT"
-
-java {
-  sourceCompatibility = JavaVersion.VERSION_1_8
-  targetCompatibility = JavaVersion.VERSION_1_8
-}
-
-repositories {
-  mavenCentral()
-}
-
-dependencyManagement {
-  imports {
-    mavenBom("org.springframework.boot:spring-boot-dependencies:2.7.18")
-  }
-}
+version = "1.0.0"
 
 dependencies {
   implementation(project(":module2"))
-
-  implementation("org.springframework:spring-context")
-  implementation("org.springframework.boot:spring-boot-autoconfigure")
-  testImplementation("org.springframework.boot:spring-boot-starter-test")
-}
-
-tasks.withType<Test> {
-  useJUnitPlatform()
 }
