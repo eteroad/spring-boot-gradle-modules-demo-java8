@@ -3,7 +3,9 @@ package com.github.eteroad.module2.service;
 import com.github.eteroad.module1.component.Module1Component;
 import com.github.eteroad.module1.properties.Module1Properties;
 import com.github.eteroad.module1.service.Module1Service;
+import org.springframework.stereotype.Service;
 
+@Service
 public class Module2Service {
 
   private final Module1Service module1Service;
